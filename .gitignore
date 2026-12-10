@@ -1,0 +1,12 @@
+# Cocos Creator 3.x generated caches & build outputs
+LuckyThree/library/
+LuckyThree/temp/
+LuckyThree/local/
+LuckyThree/build/
+LuckyThree/profiles/
+
+# Node & OS files
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

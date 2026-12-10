@@ -1,0 +1,23 @@
+{
+  "__version__": "1.0.6",
+  "general": {
+    "designResolution": {
+      "width": 1120,
+      "height": 640,
+      "fitHeight": true,
+      "fitWidth": false
+    }
+  },
+  "splashScreen": {
+    "displayRatio": 0,
+    "totalTime": 0,
+    "watermarkLocation": "default",
+    "autoFit": true
+  },
+  "layer": [],
+  "physics": {
+    "collisionMatrix": {
+      "0": 1
+    }
+  }
+}
