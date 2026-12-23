@@ -2,210 +2,97 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <title>吉祥三宝：社区大作战 | Lucky Three</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>吉祥三宝：社区大作战</title>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div id="app">
-    <!-- Top Bar -->
-    <header class="topbar">
+  <div class="app-shell">
+    <header class="top-bar">
       <div class="brand">
-        <span class="badge-pill">纯代码渲染</span>
-        <h1>吉祥三宝：社区大作战</h1>
+        <span class="brand-badge">幸福里</span>
+        <span class="brand-title">吉祥三宝：社区大作战</span>
       </div>
-      <div class="topbar-actions">
-        <button id="btn-touch-toggle" class="icon-btn" title="触控手柄开关">🎮 触控</button>
-        <button id="btn-mute" class="icon-btn" title="音效开关 (M)">🔊 音效: 开</button>
-        <button id="btn-follow" class="icon-btn" title="切换队友跟随 (F)">🤝 跟随: 开</button>
-        <button id="btn-restart" class="icon-btn" title="重开本关 (R)">🔄 重开</button>
-        <button id="btn-levels" class="icon-btn" title="关卡选择">🗺️ 选关</button>
-        <button id="btn-help" class="icon-btn" title="操作说明 (H)">❓ 说明</button>
+      <div class="top-actions">
+        <button id="btn-mute" class="tool-btn" type="button">🔊 音效</button>
+        <button id="btn-pause" class="tool-btn" type="button">⏸ 暂停</button>
       </div>
     </header>
 
-    <!-- Main Game Container -->
     <main class="stage-wrap">
       <canvas id="game-canvas" width="1120" height="640"></canvas>
 
-      <!-- Character Switcher & Skill Bar Overlay (Bottom) -->
-      <div id="hud-bottom" class="hud-bottom hidden">
-        <div class="char-cards">
-          <button class="char-card active" data-char="0" id="card-0">
-            <div class="char-key">1</div>
-            <div class="char-avatar avatar-baoan">🛡️</div>
-            <div class="char-info">
-              <div class="char-name">保安·大壮</div>
-              <div class="char-hp" id="hp-0">❤️❤️❤️❤️❤️</div>
-              <div class="char-skills">J盾击 | K强光哨</div>
-            </div>
-          </button>
-          <button class="char-card" data-char="1" id="card-1">
-            <div class="char-key">2</div>
-            <div class="char-avatar avatar-baojie">🧹</div>
-            <div class="char-info">
-              <div class="char-name">保洁·秀兰</div>
-              <div class="char-hp" id="hp-1">❤️❤️❤️</div>
-              <div class="char-skills">J旋风拖 | K泡泡枪</div>
-            </div>
-          </button>
-          <button class="char-card" data-char="2" id="card-2">
-            <div class="char-key">3</div>
-            <div class="char-avatar avatar-baomu">🍳</div>
-            <div class="char-info">
-              <div class="char-name">保姆·桂花</div>
-              <div class="char-hp" id="hp-2">❤️❤️❤️❤️</div>
-              <div class="char-skills">J投喂 | K弹簧垫</div>
-            </div>
-          </button>
+      <!-- Title Overlay -->
+      <section id="overlay-title" class="overlay">
+        <div class="card title-card">
+          <div class="eyebrow">社区动作肉鸽闯关</div>
+          <h1>吉祥三宝：社区大作战</h1>
+          <p class="subtitle">保安大壮 · 保洁秀兰 · 保姆桂花，三人随时切换，守卫幸福里！</p>
+          <div class="controls-strip">
+            <span><kbd>A/D</kbd> 移动</span>
+            <span><kbd>W/空格</kbd> 跳跃</span>
+            <span><kbd>J</kbd> 普攻</span>
+            <span><kbd>K/Shift</kbd> 技能</span>
+            <span><kbd>1/2/3/Tab</kbd> 切人</span>
+          </div>
+          <button id="btn-start" class="primary-btn" type="button">开始巡逻</button>
         </div>
+      </section>
 
-        <div class="stage-status">
-          <div class="status-row">
-            <span id="hud-level-name">第1关：小区大门危机</span>
-            <span id="hud-timer">⏱️ 00:00</span>
-          </div>
-          <div class="status-row">
-            <span id="hud-objective">🎯 目标: 清理障碍并全员抵达电梯</span>
-            <span id="hud-score">⭐ 0 | 🏆 0</span>
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="overlay hidden">
+        <div class="card">
+          <h2>暂停中</h2>
+          <p class="subtitle">社区秩序暂时冻结，随时继续！</p>
+          <div class="btn-row">
+            <button id="btn-resume" class="primary-btn" type="button">继续战斗</button>
+            <button id="btn-restart-pause" class="secondary-btn" type="button">重新开始</button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Mobile Touch Controls (Landscape Gamepad) -->
-      <div id="touch-controls" class="touch-controls hidden">
-        <div class="touch-left">
-          <div id="touch-dpad" class="touch-dpad" aria-label="方向控制">
-            <button id="tbtn-left" class="tbtn tbtn-dir" data-key="KeyA" aria-label="向左">◀</button>
-            <button id="tbtn-right" class="tbtn tbtn-dir" data-key="KeyD" aria-label="向右">▶</button>
-          </div>
+      <!-- Level Up Overlay -->
+      <section id="overlay-levelup" class="overlay hidden">
+        <div class="card wide-card">
+          <div class="eyebrow">经验值满！</div>
+          <h2>选择一项社区强化</h2>
+          <div id="upgrade-list" class="upgrade-grid"></div>
         </div>
-        <div class="touch-right">
-          <button id="tbtn-special" class="tbtn tbtn-skill tbtn-k" data-key="KeyK">
-            <span class="tbtn-icon" id="tbtn-k-icon">🔦</span>
-            <span class="tbtn-label" id="tbtn-k-label">强光</span>
-          </button>
-          <button id="tbtn-primary" class="tbtn tbtn-skill tbtn-j" data-key="KeyJ">
-            <span class="tbtn-icon" id="tbtn-j-icon">🛡️</span>
-            <span class="tbtn-label" id="tbtn-j-label">盾击</span>
-          </button>
-          <button id="tbtn-jump" class="tbtn tbtn-jump" data-key="Space">
-            <span class="tbtn-icon">⬆️</span>
-            <span class="tbtn-label" id="tbtn-jump-label">跳跃</span>
-          </button>
-        </div>
-      </div>
+      </section>
 
-      <!-- Portrait Orientation Hint for Mobile -->
-      <div id="rotate-hint" class="rotate-hint hidden">
-        <div class="rotate-box">
-          <div class="rotate-icon">📱➡️📺</div>
-          <h3>建议横屏游玩</h3>
-          <p>请将手机横过来，即可使用左手方向键 + 右手技能键畅快闯关！</p>
-          <button id="btn-dismiss-rotate" class="btn-secondary">继续竖屏游玩</button>
+      <!-- Game Over Overlay -->
+      <section id="overlay-gameover" class="overlay hidden">
+        <div class="card">
+          <div class="eyebrow danger">防线失守</div>
+          <h2>本轮巡逻结束</h2>
+          <div class="stats-grid">
+            <div class="stat-box"><span>本局得分</span><strong id="result-score">0</strong></div>
+            <div class="stat-box"><span>最高记录</span><strong id="result-best">0</strong></div>
+            <div class="stat-box"><span>到达波次</span><strong id="result-wave">1</strong></div>
+            <div class="stat-box"><span>击退数量</span><strong id="result-kills">0</strong></div>
+          </div>
+          <button id="btn-restart-over" class="primary-btn" type="button">一键重开</button>
         </div>
-      </div>
+      </section>
 
-      <!-- Title / Start Overlay -->
-      <div id="overlay-title" class="overlay">
-        <div class="modal modal-hero">
-          <div class="hero-trio">
-            <div class="hero-chip c-baoan"><span>🛡️</span><b>保安·大壮</b><small>盾反 · 破门 · 强光</small></div>
-            <div class="hero-chip c-baojie"><span>🧹</span><b>保洁·秀兰</b><small>二段跳 · 清污 · 泡泡</small></div>
-            <div class="hero-chip c-baomu"><span>🍳</span><b>保姆·桂花</b><small>滑翔 · 治疗 · 弹簧垫</small></div>
-          </div>
-          <h2>吉祥三宝：社区大作战</h2>
-          <p class="subtitle">
-            切换三位社区守护神，利用各自绝活配合闯关！<br />
-            破门、清污、架垫、安抚、弹反，击退捣乱分子与黑心物业机甲！
-          </p>
-          <div class="hero-buttons">
-            <button id="btn-start-game" class="btn-primary">🚀 开始闯关</button>
-            <button id="btn-open-levels" class="btn-secondary">🗺️ 选择关卡</button>
-          </div>
-          <div class="quick-controls">
-            <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> 移动</span>
-            <span><kbd>W</kbd> / <kbd>Space</kbd> 跳跃/滑翔</span>
-            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> / <kbd>Tab</kbd> 切人</span>
-            <span><kbd>J</kbd> 主技能</span>
-            <span><kbd>K</kbd> 特殊技能</span>
-            <span><kbd>F</kbd> 队友跟随</span>
-          </div>
+      <!-- Character Switcher Bar -->
+      <nav id="char-bar" class="char-bar hidden" aria-label="切换角色"></nav>
+
+      <!-- Mobile Touch Controls -->
+      <div class="touch-bar" aria-label="触控操作">
+        <div class="touch-group">
+          <button class="touch-btn" data-touch="left" type="button">◀</button>
+          <button class="touch-btn" data-touch="right" type="button">▶</button>
         </div>
-      </div>
-
-      <!-- Level Select Overlay -->
-      <div id="overlay-levels" class="overlay hidden">
-        <div class="modal modal-levels">
-          <h2>🗺️ 选择关卡</h2>
-          <div id="level-grid" class="level-grid"></div>
-          <div class="modal-footer">
-            <button id="btn-close-levels" class="btn-secondary">返回</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Level Complete / Game Over Overlay -->
-      <div id="overlay-result" class="overlay hidden">
-        <div class="modal modal-result">
-          <div id="result-badge" class="result-badge">🎉 关卡完成！</div>
-          <h2 id="result-title">第1关 通关</h2>
-          <div id="result-stars" class="result-stars">⭐⭐⭐</div>
-          <div id="result-stats" class="result-stats"></div>
-          <div class="hero-buttons">
-            <button id="btn-next-level" class="btn-primary">➡️ 下一关</button>
-            <button id="btn-retry-level" class="btn-secondary">🔄 再玩一次</button>
-            <button id="btn-result-levels" class="btn-secondary">🗺️ 选关</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Help Overlay -->
-      <div id="overlay-help" class="overlay hidden">
-        <div class="modal modal-help">
-          <h2>📖 吉祥三宝操作与配合指南</h2>
-          <div class="help-grid">
-            <div class="help-card">
-              <h3>🛡️ 保安·大壮 (按 1)</h3>
-              <ul>
-                <li><b>J 盾击警棍</b>：近战击退敌人、<b>反弹飞行道具</b>、砸碎裂缝门锁。</li>
-                <li><b>K 强光哨声</b>：照亮黑暗区域、震慑眩晕附近敌人。</li>
-                <li><b>被动</b>：体重较大可压住重型机关、可刷门禁终端。</li>
-              </ul>
-            </div>
-            <div class="help-card">
-              <h3>🧹 保洁·秀兰 (按 2)</h3>
-              <ul>
-                <li><b>W×2 撑杆二段跳</b>：灵活跨越障碍与高台。</li>
-                <li><b>J 旋风拖把</b>：清除地面油污/毒液/香蕉皮，清扫小怪。</li>
-                <li><b>K 泡泡水枪</b>：发射肥皂泡<b>困住敌人</b>（可踩泡泡弹跳！）。</li>
-              </ul>
-            </div>
-            <div class="help-card">
-              <h3>🍳 保姆·桂花 (按 3)</h3>
-              <ul>
-                <li><b>长按 Space 滑翔</b>：撑开围裙/雨伞空中缓降。</li>
-                <li><b>J 爱心投喂</b>：扔出热包子<b>治疗队友</b>、安抚暴走宠物与哭闹宝宝。</li>
-                <li><b>K 弹簧抱枕</b>：放置弹力垫，让大壮等队友弹上高台！</li>
-              </ul>
-            </div>
-          </div>
-          <p class="help-tip">💡 <b>小技巧</b>：按 <kbd>F</kbd> 可切换队友“自动跟随”或“原地待命”（踩机关时记得关闭跟随让队友留在按钮上哦！）。</p>
-          <div class="modal-footer">
-            <button id="btn-close-help" class="btn-primary">知道了！</button>
-          </div>
+        <div class="touch-group">
+          <button class="touch-btn" data-touch="jump" type="button">跳</button>
+          <button class="touch-btn accent" data-touch="attack" type="button">攻</button>
+          <button class="touch-btn skill" data-touch="skill" type="button">技</button>
         </div>
       </div>
     </main>
   </div>
 
-  <script defer src="src/audio.js"></script>
-  <script defer src="src/levels.js"></script>
-  <script defer src="src/entities.js"></script>
-  <script defer src="src/renderer.js"></script>
-  <script defer src="src/engine.js"></script>
-  <script defer src="src/main.js"></script>
+  <script type="module" src="./dist/bundle.js"></script>
 </body>
 </html>

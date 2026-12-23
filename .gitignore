@@ -7,6 +7,8 @@ LuckyThree/profiles/
 
 # Node & OS files
 node_modules/
+dist/
+screenshots/
 .DS_Store
 Thumbs.db
 *.log

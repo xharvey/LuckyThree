@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { THEME } from '../src/data/theme';
+import { createEmptyInput, LuckyThreeEngine, rectsOverlap } from '../src/logic/engine';
+
+test('rectsOverlap detects collision and separation accurately', () => {
+  assert.equal(rectsOverlap({ x: 0, y: 0, w: 10, h: 10 }, { x: 5, y: 5, w: 10, h: 10 }), true);
+  assert.equal(rectsOverlap({ x: 0, y: 0, w: 10, h: 10 }, { x: 11, y: 0, w: 10, h: 10 }), false);
+  assert.equal(rectsOverlap({ x: 0, y: 0, w: 10, h: 10 }, { x: 10, y: 0, w: 10, h: 10 }), false);
+});
+
+test('state machine transitions TITLE -> PLAYING -> PAUSED -> PLAYING -> GAME_OVER -> PLAYING', () => {
+  const engine = new LuckyThreeEngine({ seed: 42 });
+  assert.equal(engine.phase, 'TITLE');
+
+  engine.startGame();
+  assert.equal(engine.phase, 'PLAYING');
+
+  engine.togglePause();
+  assert.equal(engine.phase, 'PAUSED');
+
+  engine.togglePause();
+  assert.equal(engine.phase, 'PLAYING');
+
+  engine.player.hp = 0;
+  engine.stepFixed(THEME.fixedDt, createEmptyInput());
+  assert.equal(engine.phase, 'GAME_OVER');
+
+  engine.score = 999;
+  engine.restartGame();
+  assert.equal(engine.phase, 'PLAYING');
+  assert.equal(engine.score, 0);
+  assert.equal(engine.kills, 0);
+  assert.equal(engine.wave, 1);
+  assert.equal(engine.player.hp, engine.player.maxHp);
+});
+
+test('player movement stays clamped inside world bounds and ignores huge delta clamp tunneling', () => {
+  const engine = new LuckyThreeEngine({ seed: 99 });
+  engine.startGame();
+  const startX = engine.player.x;
+  const input = createEmptyInput();
+  input.right = true;
+
+  for (let i = 0; i < 30; i++) {
+    engine.stepFixed(THEME.fixedDt, input);
+  }
+  assert.ok(engine.player.x > startX, 'player should move right');
+
+  // Huge delta spike should be clamped safely
+  engine.advanceTime(5.0, input);
+  assert.ok(engine.player.y + engine.player.h <= THEME.groundY + 0.01, 'player should not tunnel below ground');
+  assert.ok(engine.player.x >= 16 && engine.player.x <= THEME.worldWidth - engine.player.w - 16);
+});
+
+test('character switching preserves ground alignment and switches kits', () => {
+  const engine = new LuckyThreeEngine({ seed: 123 });
+  engine.startGame();
+  assert.equal(engine.player.charId, 'baoan');
+
+  engine.switchCharacter(1);
+  assert.equal(engine.player.charId, 'baojie');
+  assert.equal(engine.player.y + engine.player.h, THEME.groundY);
+
+  engine.switchCharacter(2);
+  assert.equal(engine.player.charId, 'baomu');
+  assert.equal(engine.player.y + engine.player.h, THEME.groundY);
+});
+
+test('melee combat hits enemy, awards score, and increments kills', () => {
+  const engine = new LuckyThreeEngine({ seed: 7 });
+  engine.startGame();
+  engine.enemies = [];
+  const enemy = engine.spawnEnemyById('scooter', engine.player.x + 52);
+  assert.ok(enemy);
+  enemy.hp = 10;
+
+  const input = createEmptyInput();
+  input.attack = true;
+  engine.stepFixed(THEME.fixedDt, input);
+
+  assert.equal(engine.kills, 1);
+  assert.ok(engine.score >= 100);
+  assert.equal(engine.combo, 1);
+});
+
+test('registry allows adding custom enemy without modifying engine core', () => {
+  const engine = new LuckyThreeEngine({ seed: 55 });
+  engine.registries.enemies.register({
+    id: 'test_drone',
+    name: '测试无人机',
+    color: '#00ff00',
+    accentColor: '#ffffff',
+    maxHp: 30,
+    speed: 100,
+    damage: 5,
+    score: 500,
+    xp: 50,
+    w: 36,
+    h: 36,
+    behavior: 'chase',
+    attackCooldown: 1,
+    shape: 'box',
+  });
+  engine.startGame();
+  const drone = engine.spawnEnemyById('test_drone', 500);
+  assert.ok(drone);
+  assert.equal(drone.name, '测试无人机');
+  assert.equal(drone.score, 500);
+});
+
+test('XP gain triggers LEVEL_UP and applying upgrade returns to PLAYING', () => {
+  const engine = new LuckyThreeEngine({ seed: 88 });
+  engine.startGame();
+  engine.gainXp(100);
+  assert.equal(engine.phase, 'LEVEL_UP');
+  assert.equal(engine.pendingUpgrades.length, 3);
+
+  const ok = engine.applyUpgradeChoice(0);
+  assert.equal(ok, true);
+  assert.equal(engine.phase, 'PLAYING');
+  assert.equal(engine.player.level, 2);
+});

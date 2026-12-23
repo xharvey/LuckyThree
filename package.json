@@ -1,0 +1,19 @@
+{
+  "name": "lucky-three-game",
+  "version": "0.1.0",
+  "private": true,
+  "description": "吉祥三宝：社区大作战 — 逻辑与渲染彻底解耦的 TypeScript 程序化动作闯关游戏（兼容 Cocos Creator 核心逻辑复用）",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && esbuild src/main.ts --bundle --format=esm --target=es2020 --outfile=dist/bundle.js --sourcemap",
+    "test:build": "esbuild tests/logic.test.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/logic.test.mjs",
+    "test": "npm run test:build && node --test dist/logic.test.mjs",
+    "serve": "python3 -m http.server 4173 --bind 127.0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.0"
+  }
+}
