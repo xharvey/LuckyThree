@@ -76,7 +76,7 @@ def main():
             page.wait_for_timeout(250)
             page.screenshot(path=f"{SCREENSHOT_DIR}/battle.png")
 
-            # Check pause & resume
+            # Verify pause & resume
             page.keyboard.press("KeyP")
             page.wait_for_timeout(150)
             paused_state = page.evaluate("window.__GAME_DEBUG__.getState()")
@@ -85,6 +85,12 @@ def main():
             page.wait_for_timeout(150)
             resumed_state = page.evaluate("window.__GAME_DEBUG__.getState()")
             assert resumed_state["phase"] == "PLAYING", f"Expected PLAYING after resume, got {resumed_state['phase']}"
+
+            # Verify Wave 5 Night Boss encounter & screenshot
+            boss_state = page.evaluate("window.__GAME_DEBUG__.setWave(5)")
+            assert boss_state["bossActive"] is True, "Expected Boss to be active on wave 5"
+            page.wait_for_timeout(300)
+            page.screenshot(path=f"{SCREENSHOT_DIR}/boss.png")
 
             # Force game over & screenshot
             page.evaluate("window.__GAME_DEBUG__.forceGameOver()")

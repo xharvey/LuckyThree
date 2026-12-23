@@ -175,3 +175,21 @@ test('dropped item magnet pulls toward player and applies heal bonus', () => {
   assert.equal(engine.items.length, 0, 'item should be magnetized and collected');
   assert.ok(engine.player.hp > 60, 'player should be healed after picking up bento');
 });
+
+test('wave 5 spawns mecha boss and enters phase 2 below 50 percent HP', () => {
+  const engine = new LuckyThreeEngine({ seed: 33 });
+  engine.startGame();
+  engine.wave = 5;
+  engine.waveTimer = 0;
+  engine.bossSpawnedForWave = -1;
+  engine.enemies = [];
+
+  engine.stepFixed(THEME.fixedDt, createEmptyInput());
+  const boss = engine.bossEntity;
+  assert.ok(boss, 'wave 5 should spawn boss mecha');
+  assert.equal(boss.phase, 1);
+
+  boss.hp = Math.floor(boss.maxHp * 0.4);
+  engine.stepFixed(THEME.fixedDt, createEmptyInput());
+  assert.equal(boss.phase, 2, 'boss should enter phase 2 below 50% HP');
+});

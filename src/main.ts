@@ -9,6 +9,7 @@ declare global {
     __GAME_DEBUG__?: {
       getState: () => GameSnapshot;
       step: (frames?: number) => GameSnapshot;
+      setWave: (wave: number) => GameSnapshot;
       forceGameOver: () => void;
     };
   }
@@ -230,6 +231,16 @@ window.__GAME_DEBUG__ = {
     for (let i = 0; i < frames; i++) {
       engine.stepFixed(1 / 60, input);
     }
+    renderer.render(engine);
+    syncOverlays();
+    return engine.getSnapshot();
+  },
+  setWave: (wave: number) => {
+    engine.wave = Math.max(1, Math.floor(wave));
+    engine.waveTimer = 0;
+    engine.bossSpawnedForWave = -1;
+    engine.enemies = [];
+    engine.stepFixed(1 / 60, input);
     renderer.render(engine);
     syncOverlays();
     return engine.getSnapshot();

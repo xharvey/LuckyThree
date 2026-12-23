@@ -141,6 +141,27 @@ export class ProceduralRenderer {
     c.fillStyle = pal.groundTrim;
     c.fillRect(0, THEME.groundY - 2, this.width, 6);
 
+    // Community streetlights (warm light cones in dusk/night)
+    if (timeOfDay !== 'day') {
+      const lamps = [200, 440, 720, 960];
+      for (const lx of lamps) {
+        c.fillStyle = '#334155';
+        c.fillRect(lx - 3, THEME.groundY - 118, 6, 118);
+        c.fillRect(lx - 12, THEME.groundY - 122, 24, 6);
+        const cone = c.createRadialGradient(lx, THEME.groundY - 116, 4, lx, THEME.groundY - 30, 110);
+        cone.addColorStop(0, timeOfDay === 'night' ? 'rgba(254, 240, 138, 0.34)' : 'rgba(255, 200, 120, 0.22)');
+        cone.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = cone;
+        c.beginPath();
+        c.arc(lx, THEME.groundY - 64, 110, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#fef08a';
+        c.beginPath();
+        c.arc(lx, THEME.groundY - 115, 6, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+
     // Pavement
     c.fillStyle = pal.pavement;
     c.fillRect(0, THEME.groundY + 4, this.width, this.height - THEME.groundY - 4);
