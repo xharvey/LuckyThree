@@ -153,20 +153,34 @@ export class ProceduralRenderer {
       c.stroke();
     }
 
-    // Community entrance archway sign
+    // Community entrance archway sign (elevated above combat text lane)
     c.save();
+    const archX = this.width / 2;
+    const archTopY = THEME.groundY - 228;
+    c.fillStyle = timeOfDay === 'night' ? '#334155' : '#9a3412';
+    c.fillRect(archX - 108, archTopY + 18, 12, THEME.groundY - archTopY - 30);
+    c.fillRect(archX + 96, archTopY + 18, 12, THEME.groundY - archTopY - 30);
+    c.fillStyle = '#b45309';
+    c.beginPath();
+    c.roundRect(archX - 122, archTopY - 6, 244, 14, 6);
+    c.fill();
     c.fillStyle = '#fef3c7';
     c.strokeStyle = '#92400e';
     c.lineWidth = 3;
     c.beginPath();
-    c.roundRect(this.width / 2 - 92, THEME.groundY - 134, 184, 38, 10);
+    c.roundRect(archX - 96, archTopY + 6, 192, 36, 9);
     c.fill();
     c.stroke();
+    c.fillStyle = '#ef4444';
+    c.beginPath();
+    c.arc(archX - 110, archTopY + 16, 7, 0, Math.PI * 2);
+    c.arc(archX + 110, archTopY + 16, 7, 0, Math.PI * 2);
+    c.fill();
     c.fillStyle = '#78350f';
     c.font = 'bold 17px "PingFang SC", "Microsoft YaHei", sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('幸福里 · 吉祥社区', this.width / 2, THEME.groundY - 115);
+    c.fillText('幸福里 · 吉祥社区', archX, archTopY + 24);
     c.restore();
 
     this.bgCache.set(timeOfDay, off);
@@ -254,6 +268,19 @@ export class ProceduralRenderer {
     ctx.ellipse(cx, THEME.groundY + 2, p.w * 0.58 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+
+    // Dash afterimage trail for punchy skill feedback
+    if (p.dashTimer > 0) {
+      for (let g = 1; g <= 2; g++) {
+        ctx.save();
+        ctx.globalAlpha = 0.28 / g;
+        ctx.fillStyle = cfg.accentColor;
+        ctx.beginPath();
+        ctx.roundRect(p.x - p.facing * g * 20, p.y + 8, p.w, p.h - 10, 12);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
 
     ctx.save();
     ctx.translate(cx, bottomY);

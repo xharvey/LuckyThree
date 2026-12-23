@@ -121,3 +121,26 @@ test('XP gain triggers LEVEL_UP and applying upgrade returns to PLAYING', () => 
   assert.equal(engine.phase, 'PLAYING');
   assert.equal(engine.player.level, 2);
 });
+
+test('floating text stacks vertically to avoid overlap at same coordinates', () => {
+  const engine = new LuckyThreeEngine({ seed: 11 });
+  engine.addFloatingText(400, 420, '保洁·秀兰 登场!', '#7dd3fc', 16);
+  engine.addFloatingText(400, 420, '高压泡泡炮!', '#7dd3fc', 18);
+  assert.equal(engine.floatingTexts.length, 2);
+  const gap = Math.abs(engine.floatingTexts[0].y - engine.floatingTexts[1].y);
+  assert.ok(gap >= 24, `expected vertical gap >= 24, got ${gap}`);
+});
+
+test('baojie high-pressure bubble barrage fires tight horizontal fan', () => {
+  const engine = new LuckyThreeEngine({ seed: 12 });
+  engine.startGame();
+  engine.switchCharacter(1);
+  const input = createEmptyInput();
+  input.skillJustPressed = true;
+  engine.stepFixed(THEME.fixedDt, input);
+  const bubbles = engine.projectiles.filter((p) => p.kind === 'bubble');
+  assert.ok(bubbles.length >= 5, `expected >= 5 bubbles, got ${bubbles.length}`);
+  for (const b of bubbles) {
+    assert.ok(Math.abs(b.vx) > Math.abs(b.vy) * 4, `expected mostly horizontal bubble: vx=${b.vx}, vy=${b.vy}`);
+  }
+});

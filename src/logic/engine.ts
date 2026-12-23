@@ -521,20 +521,21 @@ export class LuckyThreeEngine {
       }
       this.spawnBurst(p.x + p.w / 2, p.y + p.h / 2, '#fbbf24', 14);
     } else if (cfg.id === 'baojie') {
-      // High-pressure bubble barrage
+      // High-pressure bubble barrage: tight horizontal fan with forward stagger
       const count = 5 + p.stats.multiBubble;
       for (let i = 0; i < count; i++) {
-        const angle = (i - (count - 1) / 2) * 0.16;
-        const speed = 520 + i * 18;
+        const offset = i - (count - 1) / 2;
+        const angle = offset * 0.065;
+        const speed = 520 + i * 26;
         this.projectiles.push({
           uid: this.nextUid++,
           owner: 'player',
           kind: 'bubble',
-          x: p.x + p.w / 2 + p.facing * 20,
-          y: p.y + p.h * 0.4,
+          x: p.x + p.w / 2 + p.facing * (24 + i * 16),
+          y: p.y + p.h * 0.36 + offset * 6,
           vx: Math.cos(angle) * speed * p.facing,
-          vy: Math.sin(angle) * speed,
-          r: 16,
+          vy: Math.sin(angle) * speed * 0.45,
+          r: 15,
           damage: Math.round(28 * p.stats.damageMult),
           color: '#38bdf8',
           life: 1.4,
@@ -545,7 +546,7 @@ export class LuckyThreeEngine {
         });
       }
       this.addFloatingText(p.x + p.w / 2, p.y - 18, '高压泡泡炮!', '#7dd3fc', 18);
-      this.spawnBurst(p.x + p.w / 2 + p.facing * 24, p.y + p.h * 0.4, '#bae6fd', 12);
+      this.spawnBurst(p.x + p.w / 2 + p.facing * 24, p.y + p.h * 0.36, '#bae6fd', 12);
     } else {
       // Steamed bun heal + shockwave
       const healAmt = Math.round(26 * (1 + p.stats.healBonus));
@@ -1097,9 +1098,17 @@ export class LuckyThreeEngine {
   }
 
   addFloatingText(x: number, y: number, text: string, color: string, size = 16): void {
+    let adjustedY = y;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const collides = this.floatingTexts.some(
+        (ft) => Math.abs(ft.x - x) < 120 && Math.abs(ft.y - adjustedY) < 26
+      );
+      if (!collides) break;
+      adjustedY -= 26;
+    }
     this.floatingTexts.push({
       x,
-      y,
+      y: adjustedY,
       vy: -68,
       text,
       color,
