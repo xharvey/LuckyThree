@@ -527,6 +527,16 @@ export class ProceduralRenderer {
     const ctx = this.ctx;
     const by = item.y + Math.sin(item.bobPhase) * 4;
     ctx.save();
+    // Pulsing pickup glow ring
+    const glowR = item.r + 5 + Math.sin(item.bobPhase * 2) * 2.5;
+    ctx.strokeStyle = item.accentColor;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(item.x, by, glowR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
     ctx.fillStyle = item.color;
     ctx.strokeStyle = item.accentColor;
     ctx.lineWidth = 3;
@@ -596,7 +606,37 @@ export class ProceduralRenderer {
     ctx.font = 'bold 12px "PingFang SC", "Microsoft YaHei", sans-serif';
     const cdText = p.skillCd <= 0 ? 'K / Shift 技能就绪!' : `技能冷却 ${p.skillCd.toFixed(1)}s`;
     ctx.fillText(cdText, 34, 98);
+    if (p.speedBoostTimer > 0) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(`冰美式 ${p.speedBoostTimer.toFixed(1)}s`, 290, 98);
+    }
     ctx.restore();
+
+    // Acquired upgrade badges row
+    const upgradeEntries = Object.entries(p.upgradeLevels).filter(([, lv]) => lv > 0);
+    if (upgradeEntries.length > 0) {
+      ctx.save();
+      let bx = 18;
+      for (const [id, lv] of upgradeEntries) {
+        const cfg = engine.registries.upgrades.get(id);
+        if (!cfg) continue;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.strokeStyle = cfg.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(bx, 114, 46, 24, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${cfg.icon}${lv}`, bx + 23, 126);
+        bx += 52;
+      }
+      ctx.restore();
+    }
 
     // Top-right Wave & Score panel
     ctx.save();

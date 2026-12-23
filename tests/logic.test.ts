@@ -144,3 +144,34 @@ test('baojie high-pressure bubble barrage fires tight horizontal fan', () => {
     assert.ok(Math.abs(b.vx) > Math.abs(b.vy) * 4, `expected mostly horizontal bubble: vx=${b.vx}, vy=${b.vy}`);
   }
 });
+
+test('dropped item magnet pulls toward player and applies heal bonus', () => {
+  const engine = new LuckyThreeEngine({ seed: 21 });
+  engine.startGame();
+  engine.enemies = [];
+  engine.player.hp = 60;
+  engine.items.push({
+    uid: 999,
+    configId: 'bento',
+    kind: 'heal',
+    name: '热包子',
+    color: '#fef3c7',
+    accentColor: '#f59e0b',
+    value: 28,
+    duration: 0,
+    x: engine.player.x + engine.player.w / 2 + 85,
+    y: THEME.groundY - 16,
+    vy: 0,
+    r: 16,
+    life: 10,
+    bobPhase: 0,
+    dead: false,
+  });
+
+  const input = createEmptyInput();
+  for (let i = 0; i < 35; i++) {
+    engine.stepFixed(THEME.fixedDt, input);
+  }
+  assert.equal(engine.items.length, 0, 'item should be magnetized and collected');
+  assert.ok(engine.player.hp > 60, 'player should be healed after picking up bento');
+});

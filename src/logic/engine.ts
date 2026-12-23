@@ -1031,6 +1031,18 @@ export class LuckyThreeEngine {
         continue;
       }
 
+      // Magnet pickup pull when player is nearby
+      const pCenterX = p.x + p.w / 2;
+      const pCenterY = p.y + p.h / 2;
+      const mdx = pCenterX - item.x;
+      const mdy = pCenterY - item.y;
+      const mdist = Math.hypot(mdx, mdy);
+      if (mdist > 1 && mdist < 145) {
+        const pull = (1 - mdist / 145) * 460 * dt;
+        item.x += (mdx / mdist) * pull;
+        item.y += (mdy / mdist) * pull;
+      }
+
       const box: Rect = {
         x: item.x - item.r - 6,
         y: item.y - item.r - 6,
