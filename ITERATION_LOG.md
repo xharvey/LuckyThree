@@ -70,3 +70,16 @@
 - **玩家视角反思**：
   1. 暂停菜单目前只有「继续战斗」和「重新开始」，补充简明按键速查表会更友好。
   2. 最后一轮应更新 `BACKLOG.md` 状态并做一次全量文档与回归检查，确保仓库整洁、可维护、随时可交付。
+
+---
+
+## Iter 5 — 体验打磨、架构隔离自查与最终 QA
+- **状态**：✅ 验收通过
+- **核心变更**：
+  - 在 `index.html` 暂停菜单中新增完整按键速查表。
+  - 执行静态架构隔离自查：确认 `src/logic/` 与 `src/data/` 下 **0 处**引用 `window`、`document` 或 `CanvasRenderingContext2D`。
+  - 标记 `BACKLOG.md` 前 5 轮全部完成。
+- **验收结果**：
+  - `npm run build`：0 报错（`dist/bundle.js` 74.7kb）。
+  - `npm test`：11/11 通过。
+  - `python3 tests/smoke.py`：0 `console.error` / 0 `pageerror`，`title.png`、`battle.png`、`boss.png`、`gameover.png` 全部验证通过。
