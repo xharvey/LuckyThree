@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && esbuild src/main.ts --bundle --format=esm --target=es2020 --outfile=dist/bundle.js --sourcemap",
     "test:build": "esbuild tests/logic.test.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/logic.test.mjs",
     "test": "npm run test:build && node --test dist/logic.test.mjs",
+    "export": "npm run build && node scripts/export.mjs",
     "serve": "python3 -m http.server 4173 --bind 127.0.0.1"
   },
   "devDependencies": {
