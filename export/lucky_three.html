@@ -2,18 +2,19 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>吉祥三宝：社区大作战</title>
   <style>
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :root {
   --bg: #0f172a;
-  --panel: rgba(15, 23, 42, 0.9);
+  --panel: rgba(15, 23, 42, 0.92);
   --border: rgba(251, 191, 36, 0.55);
   --gold: #fbbf24;
   --gold-deep: #d97706;
@@ -24,6 +25,7 @@
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   background: radial-gradient(circle at top, #1e293b 0%, #0b1120 100%);
   color: var(--text);
   font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
@@ -31,6 +33,8 @@ body {
   justify-content: center;
   align-items: center;
   overflow: hidden;
+  touch-action: manipulation;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 .app-shell {
@@ -44,13 +48,15 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   padding: 6px 10px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .brand-badge {
@@ -60,17 +66,23 @@ body {
   font-size: 12px;
   padding: 3px 8px;
   border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .brand-title {
   font-size: 18px;
   font-weight: 800;
   letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .top-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .tool-btn {
@@ -82,10 +94,16 @@ body {
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .tool-btn:hover {
   border-color: var(--gold);
+}
+
+.mobile-only {
+  display: none;
 }
 
 .stage-wrap {
@@ -103,6 +121,9 @@ body {
   width: 100%;
   height: 100%;
   display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .overlay {
@@ -114,6 +135,8 @@ body {
   background: rgba(15, 23, 42, 0.58);
   backdrop-filter: blur(4px);
   z-index: 20;
+  padding: 12px;
+  overflow-y: auto;
 }
 
 .hidden {
@@ -124,15 +147,16 @@ body {
   background: var(--panel);
   border: 2px solid var(--border);
   border-radius: 18px;
-  padding: 28px 34px;
+  padding: 26px 32px;
   text-align: center;
   max-width: 560px;
-  width: 90%;
+  width: min(92%, 560px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
 }
 
 .wide-card {
   max-width: 760px;
+  width: min(94%, 760px);
 }
 
 .eyebrow {
@@ -156,12 +180,14 @@ body {
   font-size: 32px;
   font-weight: 900;
   margin-bottom: 8px;
+  line-height: 1.2;
 }
 
 .card h2 {
   font-size: 26px;
   font-weight: 900;
   margin-bottom: 10px;
+  line-height: 1.25;
 }
 
 .subtitle {
@@ -185,6 +211,7 @@ body {
   background: rgba(255, 255, 255, 0.08);
   padding: 5px 9px;
   border-radius: 8px;
+  white-space: nowrap;
 }
 
 kbd {
@@ -207,6 +234,7 @@ kbd {
   cursor: pointer;
   box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
   transition: transform 0.1s ease;
+  white-space: nowrap;
 }
 
 .primary-btn:hover {
@@ -222,12 +250,14 @@ kbd {
   padding: 12px 24px;
   border-radius: 12px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .btn-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .stats-grid {
@@ -325,6 +355,9 @@ kbd {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .char-pill.active {
@@ -349,48 +382,338 @@ kbd {
   display: none;
   position: absolute;
   bottom: 12px;
-  left: 12px;
-  right: 12px;
+  left: 14px;
+  right: 14px;
   justify-content: space-between;
+  align-items: flex-end;
   z-index: 12;
   pointer-events: none;
 }
 
 .touch-group {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   pointer-events: auto;
 }
 
 .touch-btn {
-  width: 50px;
-  height: 50px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.42);
   background: rgba(15, 23, 42, 0.72);
   color: #fff;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 900;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.08s ease, background 0.08s ease;
+}
+
+.touch-btn:active,
+.touch-btn.pressed {
+  transform: scale(0.9);
+  border-color: var(--gold);
 }
 
 .touch-btn.accent {
-  background: rgba(239, 68, 68, 0.78);
+  background: rgba(239, 68, 68, 0.82);
 }
 
 .touch-btn.skill {
-  background: rgba(245, 158, 11, 0.82);
+  background: rgba(245, 158, 11, 0.86);
   color: #0f172a;
 }
 
-@media (hover: none) and (pointer: coarse), (max-width: 820px) {
-  .touch-bar {
+/* Portrait Rotate Hint (hidden by default on desktop/landscape) */
+.rotate-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(11, 17, 32, 0.96);
+  backdrop-filter: blur(8px);
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.rotate-overlay.dismissed {
+  display: none !important;
+}
+
+.rotate-card {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 28px 24px;
+  text-align: center;
+  max-width: 360px;
+  width: 100%;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.rotate-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  display: inline-block;
+  animation: rotateHint 2.2s ease-in-out infinite;
+}
+
+@keyframes rotateHint {
+  0%, 20% { transform: rotate(0deg); }
+  50%, 75% { transform: rotate(90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.rotate-actions {
+  flex-direction: column;
+}
+
+.rotate-actions button {
+  width: 100%;
+}
+
+/* Show fullscreen button and touch controls on touch / small devices */
+@media (hover: none) and (pointer: coarse), (max-width: 920px) {
+  .mobile-only {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .stage-wrap.is-playing .touch-bar {
     display: flex;
   }
-  .char-bar {
-    bottom: 72px;
+
+  .controls-strip {
+    display: none;
   }
+}
+
+/* Mobile Portrait Mode: show rotate hint & prevent clipped overlays */
+@media (orientation: portrait) and (max-width: 767px) {
+  .rotate-overlay {
+    display: flex;
+  }
+
+  .app-shell {
+    width: 100vw;
+    gap: 6px;
+  }
+
+  .top-bar {
+    padding: 6px 10px;
+  }
+
+  .brand-title {
+    font-size: 14px;
+  }
+
+  .tool-btn {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .stage-wrap {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  /* Ensure overlays fill full viewport instead of tiny 16:9 box */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 17, 32, 0.86);
+  }
+
+  .card {
+    padding: 20px 18px;
+  }
+
+  .card h1 {
+    font-size: 24px;
+  }
+
+  .card h2 {
+    font-size: 20px;
+  }
+
   .upgrade-grid {
     grid-template-columns: 1fr;
+  }
+
+  .char-bar {
+    position: fixed;
+    bottom: 84px;
+  }
+
+  .stage-wrap.is-playing .touch-bar {
+    position: fixed;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 16px;
+    right: 16px;
+  }
+}
+
+/* Mobile Landscape Mode: true edge-to-edge widescreen game experience */
+@media (orientation: landscape) and (max-height: 560px) {
+  body {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .app-shell {
+    width: 100vw;
+    height: 100dvh;
+    gap: 0;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+
+  .top-bar {
+    position: fixed;
+    top: max(4px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 3px 10px;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  .brand-title {
+    display: none;
+  }
+
+  .tool-btn {
+    padding: 3px 8px;
+    font-size: 11px;
+    border-radius: 999px;
+  }
+
+  .stage-wrap {
+    width: min(100vw, calc(100dvh * 1120 / 640));
+    height: min(100dvh, calc(100vw * 640 / 1120));
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  .overlay {
+    padding: 8px;
+  }
+
+  .card {
+    padding: 14px 20px;
+    border-radius: 14px;
+    max-width: 480px;
+  }
+
+  .wide-card {
+    max-width: 680px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    padding: 2px 8px;
+    margin-bottom: 6px;
+  }
+
+  .card h1 {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+
+  .card h2 {
+    font-size: 19px;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    font-size: 14px;
+    padding: 9px 20px;
+    border-radius: 10px;
+  }
+
+  .stats-grid {
+    gap: 6px;
+    margin: 8px 0 12px;
+  }
+
+  .stat-box {
+    padding: 6px 8px;
+  }
+
+  .stat-box strong {
+    font-size: 18px;
+  }
+
+  .upgrade-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .upgrade-card {
+    padding: 10px 8px;
+    gap: 3px;
+  }
+
+  .upgrade-icon {
+    font-size: 22px;
+  }
+
+  .upgrade-name {
+    font-size: 13px;
+  }
+
+  .upgrade-desc {
+    font-size: 11px;
+  }
+
+  .char-bar {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 44%;
+    gap: 6px;
+  }
+
+  .char-pill {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .char-pill .key-badge {
+    display: none;
+  }
+
+  .touch-bar {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+  }
+
+  .touch-btn {
+    width: 50px;
+    height: 50px;
+    font-size: 15px;
   }
 }
 
@@ -404,6 +727,7 @@ kbd {
         <span class="brand-title">吉祥三宝：社区大作战</span>
       </div>
       <div class="top-actions">
+        <button id="btn-fullscreen" class="tool-btn mobile-only" type="button">⛶ 横屏</button>
         <button id="btn-mute" class="tool-btn" type="button">🔊 音效</button>
         <button id="btn-pause" class="tool-btn" type="button">⏸ 暂停</button>
       </div>
@@ -491,6 +815,19 @@ kbd {
       </div>
     </main>
   </div>
+
+  <!-- Portrait Mobile Rotate Hint -->
+  <aside id="rotate-overlay" class="rotate-overlay" aria-label="横屏提示">
+    <div class="rotate-card">
+      <div class="rotate-icon" aria-hidden="true">📱</div>
+      <h2>请横屏游玩体验最佳</h2>
+      <p class="subtitle">吉祥三宝为横版动作闯关游戏，旋转手机或点击下方按钮进入横屏全屏模式。</p>
+      <div class="btn-row rotate-actions">
+        <button id="btn-rotate-fullscreen" class="primary-btn" type="button">进入横屏全屏</button>
+        <button id="btn-rotate-dismiss" class="secondary-btn" type="button">继续竖屏</button>
+      </div>
+    </div>
+  </aside>
 
   <script type="module">
 // src/audio/synth.ts
@@ -2764,8 +3101,11 @@ var resultWave = document.getElementById("result-wave");
 var resultKills = document.getElementById("result-kills");
 var resultBest = document.getElementById("result-best");
 var charBar = document.getElementById("char-bar");
+var stageWrap = document.querySelector(".stage-wrap");
+var rotateOverlay = document.getElementById("rotate-overlay");
 var btnMute = document.getElementById("btn-mute");
 var btnPause = document.getElementById("btn-pause");
+var btnFullscreen = document.getElementById("btn-fullscreen");
 var engine = new LuckyThreeEngine();
 var renderer = new ProceduralRenderer(canvas);
 var audio = new ProceduralAudioSynth();
@@ -2798,6 +3138,7 @@ function syncOverlays() {
   overlayGameOver.classList.toggle("hidden", phase !== "GAME_OVER");
   const isPlayingHud = phase === "PLAYING" || phase === "PAUSED" || phase === "LEVEL_UP";
   charBar.classList.toggle("hidden", !isPlayingHud);
+  stageWrap.classList.toggle("is-playing", phase === "PLAYING");
   if (phase === "LEVEL_UP" && lastPhase !== "LEVEL_UP") {
     upgradeList.innerHTML = "";
     engine.pendingUpgrades.forEach((u, idx) => {
@@ -2912,10 +3253,41 @@ btnMute.addEventListener("click", () => {
   const muted = audio.toggleMute();
   btnMute.textContent = muted ? "\u{1F507} \u9759\u97F3" : "\u{1F50A} \u97F3\u6548";
 });
+async function enterLandscapeFullscreen() {
+  try {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      await document.exitFullscreen();
+    }
+  } catch {
+  }
+  try {
+    const orient = screen.orientation;
+    if (orient?.lock) {
+      await orient.lock("landscape");
+    }
+  } catch {
+  }
+}
+btnFullscreen?.addEventListener("click", () => {
+  audio.unlock();
+  void enterLandscapeFullscreen();
+});
+document.getElementById("btn-rotate-fullscreen")?.addEventListener("click", () => {
+  audio.unlock();
+  rotateOverlay?.classList.add("dismissed");
+  void enterLandscapeFullscreen();
+});
+document.getElementById("btn-rotate-dismiss")?.addEventListener("click", () => {
+  audio.unlock();
+  rotateOverlay?.classList.add("dismissed");
+});
 document.querySelectorAll("[data-touch]").forEach((btn) => {
   const action = btn.dataset.touch;
   const setState = (down) => {
     audio.unlock();
+    btn.classList.toggle("pressed", down);
     if (action === "left") input.left = down;
     if (action === "right") input.right = down;
     if (action === "jump") {

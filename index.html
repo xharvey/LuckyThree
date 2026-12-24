@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>吉祥三宝：社区大作战</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -14,6 +14,7 @@
         <span class="brand-title">吉祥三宝：社区大作战</span>
       </div>
       <div class="top-actions">
+        <button id="btn-fullscreen" class="tool-btn mobile-only" type="button">⛶ 横屏</button>
         <button id="btn-mute" class="tool-btn" type="button">🔊 音效</button>
         <button id="btn-pause" class="tool-btn" type="button">⏸ 暂停</button>
       </div>
@@ -101,6 +102,19 @@
       </div>
     </main>
   </div>
+
+  <!-- Portrait Mobile Rotate Hint -->
+  <aside id="rotate-overlay" class="rotate-overlay" aria-label="横屏提示">
+    <div class="rotate-card">
+      <div class="rotate-icon" aria-hidden="true">📱</div>
+      <h2>请横屏游玩体验最佳</h2>
+      <p class="subtitle">吉祥三宝为横版动作闯关游戏，旋转手机或点击下方按钮进入横屏全屏模式。</p>
+      <div class="btn-row rotate-actions">
+        <button id="btn-rotate-fullscreen" class="primary-btn" type="button">进入横屏全屏</button>
+        <button id="btn-rotate-dismiss" class="secondary-btn" type="button">继续竖屏</button>
+      </div>
+    </div>
+  </aside>
 
   <script type="module" src="./dist/bundle.js"></script>
 </body>

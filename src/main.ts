@@ -26,8 +26,11 @@ const resultWave = document.getElementById('result-wave') as HTMLElement;
 const resultKills = document.getElementById('result-kills') as HTMLElement;
 const resultBest = document.getElementById('result-best') as HTMLElement;
 const charBar = document.getElementById('char-bar') as HTMLElement;
+const stageWrap = document.querySelector('.stage-wrap') as HTMLElement;
+const rotateOverlay = document.getElementById('rotate-overlay') as HTMLElement | null;
 const btnMute = document.getElementById('btn-mute') as HTMLButtonElement;
 const btnPause = document.getElementById('btn-pause') as HTMLButtonElement;
+const btnFullscreen = document.getElementById('btn-fullscreen') as HTMLButtonElement | null;
 
 const engine = new LuckyThreeEngine();
 const renderer = new ProceduralRenderer(canvas);
@@ -66,6 +69,7 @@ function syncOverlays(): void {
 
   const isPlayingHud = phase === 'PLAYING' || phase === 'PAUSED' || phase === 'LEVEL_UP';
   charBar.classList.toggle('hidden', !isPlayingHud);
+  stageWrap.classList.toggle('is-playing', phase === 'PLAYING');
 
   if (phase === 'LEVEL_UP' && lastPhase !== 'LEVEL_UP') {
     upgradeList.innerHTML = '';
@@ -198,11 +202,48 @@ btnMute.addEventListener('click', () => {
   btnMute.textContent = muted ? '🔇 静音' : '🔊 音效';
 });
 
+async function enterLandscapeFullscreen(): Promise<void> {
+  try {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      await document.exitFullscreen();
+    }
+  } catch {
+    // Fullscreen may be blocked by some mobile webviews (e.g. iOS Safari)
+  }
+  try {
+    const orient = screen.orientation as ScreenOrientation & { lock?: (mode: string) => Promise<void> };
+    if (orient?.lock) {
+      await orient.lock('landscape');
+    }
+  } catch {
+    // Orientation lock is only supported in fullscreen on compatible browsers
+  }
+}
+
+btnFullscreen?.addEventListener('click', () => {
+  audio.unlock();
+  void enterLandscapeFullscreen();
+});
+
+document.getElementById('btn-rotate-fullscreen')?.addEventListener('click', () => {
+  audio.unlock();
+  rotateOverlay?.classList.add('dismissed');
+  void enterLandscapeFullscreen();
+});
+
+document.getElementById('btn-rotate-dismiss')?.addEventListener('click', () => {
+  audio.unlock();
+  rotateOverlay?.classList.add('dismissed');
+});
+
 // Touch controls
 document.querySelectorAll<HTMLButtonElement>('[data-touch]').forEach((btn) => {
   const action = btn.dataset.touch;
   const setState = (down: boolean) => {
     audio.unlock();
+    btn.classList.toggle('pressed', down);
     if (action === 'left') input.left = down;
     if (action === 'right') input.right = down;
     if (action === 'jump') {
